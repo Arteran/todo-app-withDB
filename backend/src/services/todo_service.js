@@ -51,6 +51,10 @@ export const getById = async ( id ) => {
   return Todo.findByPk(id);
 }
 
+export const getByIds = async ( ids ) => {
+  return Todo.findAll({ where: { id: { [Op.in]: ids } } });
+}
+
 export const createTodo = async ( title ) => {
   return Todo.create({ title });
 }
