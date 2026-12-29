@@ -1,4 +1,16 @@
+import { validate as isUuid } from 'uuid';
 import * as todoService from '../services/todo_service.js';
+
+const isTitle = (title) => typeof title === 'string' && title.trim() !== '';
+
+export const checkId = (req, res, next, id) => {
+  if (!isUuid(id)) {
+    res.sendStatus(404);
+    return;
+  }
+
+  next();
+};
 
 export const get = async (req, res) => {
   const todos = await todoService.getAll();
@@ -19,13 +31,13 @@ export const getOne = async (req, res) => {
 }
 
 export const create = async (req, res) => {
-  const { title } = req.body;
-  if (!title) {
+  const { title } = req.body ?? {};
+  if (!isTitle(title)) {
     res.sendStatus(422);
 
     return;
   }
-  const todo = await todoService.createTodo(title);
+  const todo = await todoService.createTodo(title.trim());
 
   res.statusCode = 201;
 
@@ -47,7 +59,7 @@ export const remove = async (req, res) => {
 
 export const update = async (req, res) => {
   const { id } = req.params;
-  const { title, completed } = req.body;
+  const { title, completed } = req.body ?? {};
 
   const todo = await todoService.getById(id);
   if (!todo) {
@@ -56,7 +68,7 @@ export const update = async (req, res) => {
     return
   }
 
-  if (typeof title !== 'string' || typeof completed !== 'boolean') {
+  if (!isTitle(title) || typeof completed !== 'boolean') {
     res.sendStatus(422);
     return;
   }

@@ -3,6 +3,8 @@ import * as todoController from '../controllers/todo_controller.js';
 
 const router = express.Router();
 
+router.param('id', todoController.checkId);
+
 router.get('/', todoController.get);
 
 router.get('/:id', todoController.getOne);
